@@ -144,6 +144,17 @@ TvSeason >> tmdbJson: aJsonDictionary [
 tmdbJson := aJsonDictionary 
 ]
 
+{ #category : 'database' }
+TvSeason >> updateFromDb [
+
+	| dict prov |
+	dict := (TvDB default getSeason: tmdbId) first.
+	viewStatus := dict at: #view_status.
+	(dict at: #watch_providers) ifNotNil: [ :w |
+			prov := '|' split: w.
+			watchProviders := TvLibrary default filterWatchProviders: prov ] 
+]
+
 { #category : 'accessing' }
 TvSeason >> viewStatus [ 
 ^viewStatus ifNil: [ viewStatus:=#new ]

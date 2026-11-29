@@ -22,8 +22,8 @@ TvDB class >> default [
 { #category : 'class initialization' }
 TvDB class >> initialize [
 
-	SessionManager default registerUserClassNamed: self name
-
+	SessionManager default registerUserClassNamed: self name.
+	self startUp: true
 ]
 
 { #category : 'accessing' }
@@ -59,9 +59,11 @@ TvDB >> close [
 			writeQ flush.
 			writeQ := nil ].
 	db ifNotNil: [
-			writeProcess ifNotNil:[ writeProcess isTerminated ifFalse:[writeProcess terminate].writeProcess:=nil].
+			writeProcess ifNotNil: [
+					writeProcess isTerminated ifFalse: [ writeProcess terminate ].
+					writeProcess := nil ].
 			db close.
-			"self traceCr: 'db closed'."
+			self traceCr: 'db closed'.
 			db := nil ]
 ]
 
@@ -154,6 +156,31 @@ TvDB >> ensureLibrary [
 ]
 
 { #category : 'operations' }
+TvDB >> getAllPrograms [
+
+	| res dicts |
+	res := db query: 'SELECT * FROM program'. 
+	dicts := res recordsAsDictionaries.
+	^ dicts
+]
+
+{ #category : 'operations' }
+TvDB >> getSeason: aTmdbSeasonId [
+
+		| res dicts stmt |
+	stmt := db format: 'SELECT * FROM season where tmdb_id = $1'.
+	res := stmt query:{aTmdbSeasonId } .
+	dicts := res recordsAsDictionaries.
+	^ dicts
+]
+
+{ #category : 'operations' }
+TvDB >> getSeasonsFor:aTmdbId [
+
+	
+]
+
+{ #category : 'operations' }
 TvDB >> getWrite [
 
 	| msg |
@@ -169,6 +196,11 @@ TvDB >> initialize [
 
 ]
 
+{ #category : 'testing' }
+TvDB >> isOpen [ 
+^db isConnected
+]
+
 { #category : 'connection handling' }
 TvDB >> open [
 
@@ -182,18 +214,8 @@ TvDB >> open [
 		                [ self getWrite ] repeat.
 		                self traceCr: 'writeProcess died' ]
 		                forkAt: 33
-		                named: #dbWriter
-	"self traceCr: 'db opened'"
-]
-
-{ #category : 'testing' }
-TvDB >> postExists: aPostId [
-
-	| sql tmp |
-	self deprecated: 'Tu'.
-	sql := 'select count(0) from posts where id=' , aPostId asString.
-	db execute: sql doing: [ :cursor | tmp := cursor onlyValue = 1 ].
-	^ tmp
+		                named: #dbWriter.
+	self traceCr: 'db opened'
 ]
 
 { #category : 'operations' }
@@ -221,11 +243,10 @@ TvDB >> setupProgram [
 { #category : 'schema' }
 TvDB >> setupSchema [
 
+	self setupSystem.
 	self setupProgram.
-	self setupSeason .
-	"self setupPosts.
-	self setupContent.
-	self setupMedia"
+	self setupSeason.
+
 ]
 
 { #category : 'schema' }
@@ -272,30 +293,6 @@ TvDB >> tables [
 	tbl:=db query:
 		'SELECT tablename FROM pg_tables WHERE schemaname = ''public'''.
 			^tbl firstColumnData
-]
-
-{ #category : 'operations' }
-TvDB >> writeContent: aContent [
-
-	| sql |
-	sql := 'INSERT INTO content
-			(id, post_id, type, disp_order) VALUES (:id, :post_id, :type, :disp_order)
-		ON CONFLICT (id) DO
-		UPDATE SET 
-			post_id=excluded.post_id, type=excluded.type, disp_order=excluded.disp_order;'.
-	self flag: #todo.
-	db  execute: sql with: aContent
-]
-
-{ #category : 'operations' }
-TvDB >> writePost: aPostData [
-
-	| sql |
-	sql := 'INSERT INTO posts(id, blog_id, tags) VALUES (:id, :blog_id, :tags)
-		ON CONFLICT (id) DO
-		UPDATE SET blog_id=excluded.blog_id, tags=excluded.tags;'.
-	self flag: #todo.
-	db  execute: sql with: aPostData
 ]
 
 { #category : 'operations' }

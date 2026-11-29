@@ -71,6 +71,25 @@ TvProgram >> dbData [
 	^ dict
 ]
 
+{ #category : 'database' }
+TvProgram >> fromDict: dict [
+
+	| prov |
+	tmdbId := (dict at: #tmdb_id) asString.
+	imdbId := dict at: #imdb_id.
+	name := dict at: #name.
+	type := dict at: #type.
+	interest := dict at: #interest.
+	viewStatus := dict at: #view_status.
+	comment := dict at: #comment.
+	(dict at: #watch_providers) ifNotNil: [ :w |
+		prov := '|' split: w.
+watchProviders:=TvLibrary default 		filterWatchProviders: prov ].
+	tmdbJson := NeoJSONReader fromString: (dict at: #tmdb_json).
+	omdbJson := NeoJSONReader fromString: (dict at: #omdb_json).
+	self parseTmdb
+]
+
 { #category : 'accessing' }
 TvProgram >> genres [
 

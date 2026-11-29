@@ -16,13 +16,39 @@ Class {
 { #category : 'accessing' }
 TvLibrary class >> default [
 
-	^ Default ifNil: [ Default := self new ]
+	^ Default ifNil: [
+			  Default := self new.
+			  Default readFromDb ] 
+]
+
+{ #category : 'class initialization' }
+TvLibrary class >> initialize [
+
+	SessionManager default registerUserClassNamed: self name.
+	self startUp: true
 ]
 
 { #category : 'accessing' }
 TvLibrary class >> reset [
 
  Default :=nil
+]
+
+{ #category : 'class initialization' }
+TvLibrary class >> shutDown: quitting [
+	"Our system shutDown hook: stop all servers we manage"
+
+	quitting ifTrue: [ self reset ]
+]
+
+{ #category : 'class initialization' }
+TvLibrary class >> startUp: resuming [
+	"Our system startUp hook: start all servers we manage.
+	We do this using deferred startup actions to allow normal error handling."
+
+	resuming ifTrue: [
+			SessionManager default currentSession addDeferredStartupAction: [
+				self reset;default ] ]
 ]
 
 { #category : 'adding' }
@@ -80,6 +106,12 @@ TvLibrary >> at: aTmdbId [
 ]
 
 { #category : 'internal' }
+TvLibrary >> filterWatchProviders: anStringArray [
+
+^	anStringArray \ self unavailable_providers
+]
+
+{ #category : 'internal' }
 TvLibrary >> indexSeasons [
 
 	seasonIndex := Dictionary new.
@@ -91,12 +123,21 @@ TvLibrary >> indexSeasons [
 TvLibrary >> initialize [
 
 	programs := OrderedCollection new.
-	self indexSeasons.
+	self indexSeasons
 ]
 
 { #category : 'testing' }
 TvLibrary >> isTestEnv [ 
 ^ NetNameResolver localHostName = 'CAs1b'
+]
+
+{ #category : 'initialization' }
+TvLibrary >> readFromDb [
+
+	| dicts  |
+	dicts := TvDB default getAllPrograms.
+	programs := dicts collect: [ :dict | TvProgram new fromDict:dict ].
+	self indexSeasons
 ]
 
 { #category : 'internal' }
@@ -110,4 +151,11 @@ TvLibrary >> seasonAt: aTmdbId [
 
 	^ seasonIndex
 		 at: aTmdbId asInteger
+]
+
+{ #category : 'internal' }
+TvLibrary >> unavailable_providers [
+
+	^ #( 'Amazon Prime Video' 'Sky Showtime Amazon Channel'
+	     'HBO Max Amazon Channel' 'Viaplay' )
 ]
