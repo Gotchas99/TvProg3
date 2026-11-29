@@ -223,7 +223,7 @@ TvDB >> isOpen [
 { #category : 'connection handling' }
 TvDB >> open [
 
-	db ifNotNil: [ db connection isOpen ifTrue: [ ^ self ] ].
+	db ifNotNil: [ db  isOpen ifTrue: [ ^ self ] ].
 	db connect.
 	self setupSchema.
 	self traceCr: 'db opened'
