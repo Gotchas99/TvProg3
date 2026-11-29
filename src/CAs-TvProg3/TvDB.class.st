@@ -47,9 +47,7 @@ TvDB class >> startUp: resuming [
 
 	"self default ensureLibrary."
 
-	resuming ifTrue: [ 
-			self reset.
-			self default open ]
+	resuming ifTrue: [ self reset ] 
 ]
 
 { #category : 'connection handling' }
@@ -85,6 +83,13 @@ TvDB >> connectionString [
 	^ 'psql://tvprog3:hokuspokus@ux8/' , dbName
 ]
 
+{ #category : 'connection handling' }
+TvDB >> createConnection [
+
+	db := P3Client new.
+	db url: self connectionString.
+]
+
 { #category : 'schema' }
 TvDB >> createProgram [
 
@@ -115,6 +120,18 @@ TvDB >> createSeason [
 		, view_status TEXT
 		, watch_providers TEXT
 		)'
+]
+
+{ #category : 'initialization' }
+TvDB >> createWriteQueue [
+	
+	writeQ := AtomicSharedQueue new.
+	writeProcess := [
+		                [ self getWrite ] repeat.
+		                self traceCr: 'writeProcess died' ]
+		                forkAt: 33
+		                named: #dbWriter.
+	
 ]
 
 { #category : 'accessing' }
@@ -159,7 +176,8 @@ TvDB >> ensureLibrary [
 TvDB >> getAllPrograms [
 
 	| res dicts |
-	res := db query: 'SELECT * FROM program'. 
+	self open.
+	res := db query: 'SELECT * FROM program'.
 	dicts := res recordsAsDictionaries.
 	^ dicts
 ]
@@ -193,7 +211,8 @@ TvDB >> getWrite [
 { #category : 'initialization' }
 TvDB >> initialize [
 
-
+	self createConnection.
+	self createWriteQueue
 ]
 
 { #category : 'testing' }
@@ -205,16 +224,8 @@ TvDB >> isOpen [
 TvDB >> open [
 
 	db ifNotNil: [ db connection isOpen ifTrue: [ ^ self ] ].
-	db := P3Client new.
-	db url: self connectionString.
 	db connect.
 	self setupSchema.
-	writeQ := AtomicSharedQueue new.
-	writeProcess := [
-		                [ self getWrite ] repeat.
-		                self traceCr: 'writeProcess died' ]
-		                forkAt: 33
-		                named: #dbWriter.
 	self traceCr: 'db opened'
 ]
 

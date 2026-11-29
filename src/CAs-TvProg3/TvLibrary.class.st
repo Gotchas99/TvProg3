@@ -47,8 +47,8 @@ TvLibrary class >> startUp: resuming [
 	We do this using deferred startup actions to allow normal error handling."
 
 	resuming ifTrue: [
-			SessionManager default currentSession addDeferredStartupAction: [
-				self reset;default ] ]
+			SessionManager default currentSession addDeferredStartupAction: [ 
+				self reset ] ]
 ]
 
 { #category : 'adding' }

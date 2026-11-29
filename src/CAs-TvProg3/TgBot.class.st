@@ -204,12 +204,12 @@ TgBot >> start [
 ]
 
 { #category : 'public' }
-TgBot >> stop [ 
-	self isRunning
-		ifFalse: [ ^ self ].
+TgBot >> stop [
+
+	self isRunning ifFalse: [ ^ self ].
 	process terminate.
-	process := nil.
-"	self closeDelegate."
+	process := nil
+	
 ]
 
 { #category : 'accessing' }

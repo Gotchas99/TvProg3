@@ -159,7 +159,7 @@ TmdbClient >> watch_providers: aTmdbId [
 { #category : 'as yet unclassified' }
 TmdbClient >> watch_providers: aTmdbId season: aSeasonId [
 
-	| cl countries swedish  names flatrate free |
+	| cl countries swedish names flatrate free |
 	cl := self client
 		      addPath: #tv;
 		      addPath: aTmdbId asString;
@@ -168,11 +168,11 @@ TmdbClient >> watch_providers: aTmdbId season: aSeasonId [
 		      addPath: 'watch/providers'.
 	cl get.
 	countries := cl contents at: #results.
-	swedish := countries at: #SE.
+	swedish := countries at: #SE. 
 	swedish ifNil: [ ^ #(  ) ].
-		flatrate := swedish at: #flatrate ifAbsent: [ #(  ) ].
+	flatrate := swedish at: #flatrate ifAbsent: [ #(  ) ].
 	free := swedish at: #free ifAbsent: [ #(  ) ].
 	names := (flatrate , free) asSet collect: [ :p |
 		         p at: #provider_name ].
-	^ names \ self unavailable_providers
+	^TvLibrary default filterWatchProviders: names 
 ]
