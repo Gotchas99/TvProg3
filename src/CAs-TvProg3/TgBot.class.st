@@ -22,11 +22,11 @@ TgBot class >> default [
 ]
 
 { #category : 'accessing' }
-TgBot class >> initialize [ 
+TgBot class >> initialize [
+
 	self initializeCommandTable.
 	SessionManager default registerUserClassNamed: self name.
-	self startDefault .
-
+	self startUp: true.
 ]
 
 { #category : 'accessing' }
@@ -60,10 +60,13 @@ TgBot class >> startUp: resuming [
 	"Our system startUp hook: start all servers we manage.
 	We do this using deferred startup actions to allow normal error handling."
 
-"not ready yet"
-	"resuming ifTrue: [
+	"not ready yet"
+
+	resuming ifTrue: [
 			SessionManager default currentSession addDeferredStartupAction: [
-				self startDefault ] ]"
+				self "startDefault" ] ]
+
+	
 ]
 
 { #category : 'accessing' }
