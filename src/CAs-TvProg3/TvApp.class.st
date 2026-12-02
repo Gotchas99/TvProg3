@@ -49,10 +49,12 @@ TvApp >> renderContentOn: html [
 			html jumbotron: [ html heading: 'TvProgram #3x' ].
 			html heading
 				level: 3;
-				with: [html text:
-						(TvLibrary default isTestEnv
-							ifTrue: [ 'Test Env' ]
-							ifFalse: [ 'Prod Env' ]) ].
+				with: [
+						html text: (TvLibrary default isTestEnv
+									 ifTrue: [ 'Test Env' ]
+									 ifFalse: [ 'Prod Env' ]) ].
+			html div: Smalltalk os.
+			html div: NetNameResolver localAddressString.html horizontalRule.
 			TvLibrary default allPrograms do: [ :prog | html div: prog name ] ]
 ]
 
