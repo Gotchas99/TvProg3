@@ -26,6 +26,12 @@ TvProgram class >> instancesNotInLibrary [
 	^self allInstances reject:[:p|p isInLibrary ].
 ]
 
+{ #category : 'comparing' }
+TvProgram >> <= other [
+
+	^ self name <= other name
+]
+
 { #category : 'converting' }
 TvProgram >> asDict [
 

@@ -45,7 +45,15 @@ TvApp >> renderContentOn: html [
 		ifTrue: [ self renderIntroOn: html ]
 		ifFalse: [ browser renderOn: html ]"
 
-	html container: [html jumbotron: [html heading:'TvProgram #3']]
+	html container: [
+			html jumbotron: [ html heading: 'TvProgram #3x' ].
+			html heading
+				level: 3;
+				with: [html text:
+						(TvLibrary default isTestEnv
+							ifTrue: [ 'Test Env' ]
+							ifFalse: [ 'Prod Env' ]) ].
+			TvLibrary default allPrograms do: [ :prog | html div: prog name ] ]
 ]
 
 { #category : 'hooks' }

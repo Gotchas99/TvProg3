@@ -122,7 +122,7 @@ TvLibrary >> indexSeasons [
 { #category : 'initialization' }
 TvLibrary >> initialize [
 
-	programs := OrderedCollection new.
+	programs := SortedCollection new.
 	self indexSeasons
 ]
 
@@ -134,9 +134,9 @@ TvLibrary >> isTestEnv [
 { #category : 'initialization' }
 TvLibrary >> readFromDb [
 
-	| dicts  |
+	| dicts |
 	dicts := TvDB default getAllPrograms.
-	programs := dicts collect: [ :dict | TvProgram new fromDict:dict ].
+	programs := (dicts collect: [ :dict | TvProgram new fromDict: dict ] )sorted.
 	self indexSeasons
 ]
 
